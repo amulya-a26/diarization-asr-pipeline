@@ -1,0 +1,11 @@
+
+# Original audio datasets
+*.wav
+# Generated preprocessing outputs
+stage1_out/
+# Python cache files
+__pycache__/
+*.pyc
+# Virtual environments
+venv/
+.venv/
