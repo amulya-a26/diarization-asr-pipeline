@@ -11,8 +11,22 @@ Endpoints
     GET    /api/jobs/<id>/audio      the uploaded audio (supports seeking)
     DELETE /api/jobs/<id>            remove a job and its files
 
+    POST   /api/jobs/<id>/rerun      same audio, different settings
+    GET    /api/jobs/<id>/edits      saved speaker names + corrected lines
+    PUT    /api/jobs/<id>/edits      save speaker names + corrected lines
+    GET    /api/config               what this server allows (models, limits)
+    GET    /api/health               liveness probe for hosting platforms
+
 Jobs run one at a time in a background thread (the pipeline is CPU heavy).
-Everything is stored on disk under ./jobs/<id>/, so history survives restarts.
+Everything is stored on disk under DATA_DIR/jobs/<id>/, so history survives restarts.
+
+Environment variables (all optional)
+    PORT / HOST          bind address (default 127.0.0.1:5000; the Docker image uses 0.0.0.0)
+    DATA_DIR             where jobs are stored (default ./jobs's parent; mount a volume here)
+    APP_PASSWORD         if set, the whole site asks for this password (user name: anything)
+    ALLOWED_MODELS       comma list, e.g. "tiny,base,small" to stop visitors picking "medium"
+    MAX_UPLOAD_MB        upload limit (default 200)
+    JOB_TTL_HOURS        auto-delete jobs older than this (default 0 = keep forever)
 """
 import json
 import os
@@ -22,20 +36,27 @@ import threading
 import time
 import traceback
 import uuid
+import hmac
 
-from flask import Flask, abort, jsonify, request, send_file, send_from_directory
+from flask import Flask, Response, abort, jsonify, request, send_file, send_from_directory
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)                      # the stage*.py files live next to this file
-JOBS_DIR = os.path.join(BASE, "jobs")
+DATA_DIR = os.environ.get("DATA_DIR", BASE)
+JOBS_DIR = os.path.join(DATA_DIR, "jobs")
 STATIC_DIR = os.path.join(BASE, "static")
 ALLOWED_EXT = {".wav", ".mp3", ".flac", ".ogg", ".m4a", ".mp4", ".aac", ".webm"}
-MODEL_SIZES = {"tiny", "base", "small", "medium", "large-v3"}
+ALL_MODELS = ["tiny", "base", "small", "medium", "large-v3"]
+_allowed = [m.strip() for m in os.environ.get("ALLOWED_MODELS", "").split(",") if m.strip()]
+MODEL_SIZES = {m for m in ALL_MODELS if not _allowed or m in _allowed}
 MAX_VOCAB = 300                                       # characters of "words to expect"
+MAX_UPLOAD_MB = int(os.environ.get("MAX_UPLOAD_MB", 200))
+JOB_TTL_HOURS = float(os.environ.get("JOB_TTL_HOURS", 0))
+APP_PASSWORD = os.environ.get("APP_PASSWORD", "")
 
 os.makedirs(JOBS_DIR, exist_ok=True)
 app = Flask(__name__, static_folder=STATIC_DIR, static_url_path="/static")
-app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 ** 3      # 2 GB upload limit
+app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_MB * 1024 ** 2
 
 JOBS = {}
 JOBS_LOCK = threading.Lock()
@@ -131,7 +152,7 @@ def parse_options(form):
         return None, "Number of speakers must be a whole number."
     if num_speakers is not None and not 1 <= num_speakers <= 12:
         return None, "Number of speakers must be between 1 and 12."
-    model_size = form.get("model_size") or "small"
+    model_size = form.get("model_size") or ("small" if "small" in MODEL_SIZES else sorted(MODEL_SIZES)[0])
     if model_size not in MODEL_SIZES:
         return None, "Unknown accuracy setting."
     language = (form.get("language") or "").strip().lower() or None
@@ -233,7 +254,45 @@ def run_job(jid):
             update(job, status="error", finished=time.time(), error=friendly_error(exc))
 
 
+# ---------------------------------------------------------------- access control
+@app.before_request
+def require_password():
+    """Optional shared password (HTTP Basic). Keeps strangers from burning your CPU."""
+    if not APP_PASSWORD or request.path == "/api/health":
+        return None
+    auth = request.authorization
+    if auth and hmac.compare_digest((auth.password or "").encode(), APP_PASSWORD.encode()):
+        return None
+    return Response("Password required.", 401, {"WWW-Authenticate": 'Basic realm="Who said what"'})
+
+
+# ---------------------------------------------------------------- housekeeping
+def janitor():
+    """Delete finished jobs older than JOB_TTL_HOURS (privacy + disk space on shared hosts)."""
+    while True:
+        time.sleep(600)
+        cutoff = time.time() - JOB_TTL_HOURS * 3600
+        with JOBS_LOCK:
+            old = [j["id"] for j in JOBS.values()
+                   if j["status"] in ("done", "error") and (j.get("finished") or j["created"]) < cutoff]
+            for jid in old:
+                JOBS.pop(jid, None)
+        for jid in old:
+            shutil.rmtree(job_dir(jid), ignore_errors=True)
+
+
 # ---------------------------------------------------------------- routes
+@app.get("/api/health")
+def health():
+    return jsonify(ok=True, jobs=len(JOBS), busy=RUN_LOCK.locked())
+
+
+@app.get("/api/config")
+def config():
+    return jsonify(models=[m for m in ALL_MODELS if m in MODEL_SIZES], max_upload_mb=MAX_UPLOAD_MB,
+                   ttl_hours=JOB_TTL_HOURS, busy=RUN_LOCK.locked())
+
+
 @app.get("/")
 def index():
     # Look for index.html in static/ first, then next to app.py
@@ -355,6 +414,28 @@ def job_audio(jid):
     return send_file(os.path.join(job_dir(jid), job["input_file"]), conditional=True)
 
 
+@app.get("/api/jobs/<jid>/edits")
+def get_edits(jid):
+    get_job_or_404(jid)
+    p = os.path.join(job_dir(jid), "edits.json")
+    if not os.path.isfile(p):
+        return jsonify(names={}, lines={})
+    return send_file(p, mimetype="application/json")
+
+
+@app.put("/api/jobs/<jid>/edits")
+def put_edits(jid):
+    """Store speaker names and corrected line text. `lines` maps turn index -> corrected text."""
+    get_job_or_404(jid)
+    body = request.get_json(silent=True) or {}
+    names = {str(k): str(v)[:40] for k, v in (body.get("names") or {}).items()}
+    lines = {str(k): str(v)[:5000] for k, v in (body.get("lines") or {}).items()
+             if str(k).isdigit()}
+    with open(os.path.join(job_dir(jid), "edits.json"), "w", encoding="utf-8") as f:
+        json.dump({"names": names, "lines": lines}, f)
+    return jsonify(ok=True)
+
+
 @app.delete("/api/jobs/<jid>")
 def delete_job(jid):
     job = get_job_or_404(jid)
@@ -375,14 +456,19 @@ def not_found(e):
 
 @app.errorhandler(413)
 def too_large(e):
-    return jsonify(error="That file is too large. The limit is 2 GB."), 413
+    return jsonify(error="That file is too large. The limit is " + str(MAX_UPLOAD_MB) + " MB."), 413
 
 
 load_jobs()
+if JOB_TTL_HOURS > 0:
+    threading.Thread(target=janitor, daemon=True).start()
 
 if __name__ == "__main__":
+    # Local use: opens your browser. On a server, set HOST=0.0.0.0 (or use gunicorn, see Dockerfile).
+    host = os.environ.get("HOST", "127.0.0.1")
     port = int(os.environ.get("PORT", 5000))
-    url = f"http://127.0.0.1:{port}"
-    threading.Timer(1.2, lambda: __import__("webbrowser").open(url)).start()
-    print(f"Open {url} in your browser. Press Ctrl+C to stop.")
-    app.run(host="127.0.0.1", port=port, threaded=True, debug=False)
+    if host in ("127.0.0.1", "localhost"):
+        url = f"http://127.0.0.1:{port}"
+        threading.Timer(1.2, lambda: __import__("webbrowser").open(url)).start()
+        print(f"Open {url} in your browser. Press Ctrl+C to stop.")
+    app.run(host=host, port=port, threaded=True, debug=False)
