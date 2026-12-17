@@ -310,6 +310,10 @@ def run_stage2(
     return manifest
 
 
+# Backwards-compatible alias: app.py and run_pipeline.py import this name.
+run_stage3 = run_stage2
+
+
 def main():
 
     p = argparse.ArgumentParser(
