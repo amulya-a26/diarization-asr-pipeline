@@ -1,11 +1,23 @@
-
-# Original audio datasets
+# audio and model files (large; models download automatically)
 *.wav
-# Generated preprocessing outputs
+*.onnx
+models/
+
+# generated outputs
 stage1_out/
-# Python cache files
+stage2_out/
+stage2_baseline_out/
+stage3_out/
+stage3_neural_out/
+stage3_neural_en_out/
+stage4_out/
+pipeline_output/
+jobs/
+data/
+
+# python
 __pycache__/
 *.pyc
-# Virtual environments
 venv/
 .venv/
+.pytest_cache/
