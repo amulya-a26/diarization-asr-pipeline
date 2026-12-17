@@ -1,0 +1,16 @@
+# --- audio / DSP
+numpy
+scipy
+soundfile
+librosa
+webrtcvad-wheels        # prebuilt wheels of webrtcvad (the original needs a C compiler on Windows/py3.12)
+setuptools<81
+# --- models
+sherpa-onnx             # pyannote segmentation 3.0 + WeSpeaker embeddings (ONNX, no torch)
+faster-whisper          # Whisper ASR with word timestamps
+# --- evaluation
+pyannote.metrics
+pyannote.core
+# --- web
+flask
+gunicorn
