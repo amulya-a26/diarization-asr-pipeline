@@ -188,6 +188,52 @@ h1 { font-family: var(--read); font-weight: 500; font-size: clamp(34px, 5vw, 52p
 .said mark { background: color-mix(in srgb, var(--ink) 16%, transparent); color: inherit; border-radius: 2px; padding: 0 1px; }
 .no-match { color: var(--muted); padding: 24px 12px; }
 
+/* ---------- advanced options, rerun, edit ---------- */
+.adv { margin: 14px 0 0; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); padding: 0 14px; }
+.adv summary { cursor: pointer; padding: 11px 0; font-size: 14px; font-weight: 500; }
+.adv[open] { padding-bottom: 14px; }
+.adv .field { margin-top: 10px; }
+.adv input[type=text], .adv input[type=number], .rerun input[type=text] {
+  border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 9px 10px; font-weight: 400; width: 100%; }
+.adv input[type=file] { font-size: 13px; }
+.hint { font-size: 13px; color: var(--muted); font-weight: 400; }
+.rerun { margin-top: 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); padding: 16px; }
+.rerun .opts { margin-top: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rerun .field.wide { grid-column: 1 / -1; }
+.line-head { display: flex; align-items: baseline; gap: 12px; }
+.line .edit-link { opacity: 0; font-size: 12px; }
+.line:hover .edit-link, .line:focus-within .edit-link { opacity: 1; }
+.badge { font-size: 11px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; }
+.edit-box { width: 100%; font-family: var(--read); font-size: 18px; line-height: 1.5; padding: 8px 10px; resize: vertical;
+  border: 1px solid var(--ink); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.edit-bar { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.edit-bar .btn { padding: 5px 12px; font-size: 13px; }
+@media (hover: none) { .line .edit-link { opacity: 1; } }
+
+/* ---------- insights ---------- */
+.insights { margin-top: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px 20px; }
+.insights h3 { font-size: 15px; font-weight: 600; margin: 0 0 14px; }
+.insights h4 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 8px; text-transform: none; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 22px; }
+.card { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+.card b { display: block; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.card span { font-size: 12.5px; color: var(--muted); }
+.ins-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; }
+.matrix { border-collapse: separate; border-spacing: 3px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.matrix th { font-weight: 600; text-align: left; padding: 2px 6px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.matrix thead th { text-align: center; color: var(--muted); font-weight: 500; }
+.matrix td { text-align: center; min-width: 44px; height: 30px; border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) calc(var(--a) * 55%), transparent); }
+.matrix td.self { background: transparent; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 3px 11px; font-size: 13px; }
+.chip:hover { background: var(--hover); }
+.chip i { font-style: normal; color: var(--muted); margin-left: 5px; font-variant-numeric: tabular-nums; }
+.der { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; gap: 28px; flex-wrap: wrap; align-items: baseline; }
+.der .big { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.der .parts { font-size: 13.5px; color: var(--muted); }
+.der .err { color: var(--danger); font-size: 14px; }
+@media (max-width: 880px) { .ins-grid { grid-template-columns: 1fr; gap: 24px; } .rerun .opts { grid-template-columns: 1fr; } }
 @media (max-width: 880px) {
   .home { grid-template-columns: 1fr; gap: 40px; }
   .opts { grid-template-columns: 1fr; }
@@ -242,22 +288,29 @@ h1 { font-family: var(--read); font-weight: 500; font-size: clamp(34px, 5vw, 52p
           </select>
         </label>
         <label class="field">Accuracy
-          <select name="model_size">
-            <option value="base">Faster (base model)</option>
-            <option value="small" selected>Balanced (small model)</option>
-            <option value="medium">Most accurate (medium model)</option>
-          </select>
+          <select name="model_size" data-fill="models"></select>
         </label>
         <label class="field">Language
-          <select name="language">
-            <option value="">Detect automatically</option>
-            <option value="en">English</option><option value="hi">Hindi</option><option value="te">Telugu</option>
-            <option value="ta">Tamil</option><option value="es">Spanish</option><option value="fr">French</option>
-            <option value="de">German</option>
-          </select>
+          <select name="language" data-fill="langs"></select>
         </label>
       </div>
       <label class="check"><input type="checkbox" name="skip_denoise"> Skip noise reduction (faster on clean recordings)</label>
+
+      <details class="adv">
+        <summary>Advanced: spelling hints and accuracy scoring</summary>
+        <label class="field">Words to expect
+          <input type="text" name="vocab" maxlength="300" placeholder="Laura, Andrew, user interface">
+          <span class="hint">Names and jargon, separated by commas. Helps the speech model spell them correctly.</span>
+        </label>
+        <label class="field">Reference file (.rttm)
+          <input type="file" name="reference" accept=".rttm,.txt">
+          <span class="hint">Optional. If you have the true speaker labels, you get a diarization error rate (DER) score.</span>
+        </label>
+        <label class="field">Clip starts at (seconds)
+          <input type="number" name="ref_offset" min="0" step="0.1" value="0">
+          <span class="hint">Only if your audio is a clip cut from a longer recording that the reference covers.</span>
+        </label>
+      </details>
 
       <div class="actions">
         <button class="btn btn-primary" id="start" type="submit" disabled>Create transcript</button>
@@ -297,12 +350,33 @@ h1 { font-family: var(--read); font-weight: 500; font-size: clamp(34px, 5vw, 52p
       <p class="res-meta" id="r-meta"></p>
     </div>
     <div class="exports">
+      <button class="btn" id="ex-rerun">Re-run with other settings</button>
       <button class="btn" id="ex-copy">Copy text</button>
       <button class="btn" id="ex-txt">Download .txt</button>
       <button class="btn" id="ex-srt">Download .srt</button>
       <button class="btn" id="ex-json">Download .json</button>
     </div>
   </div>
+
+  <form class="rerun" id="rerun" hidden>
+    <div class="opts">
+      <label class="field">Speakers
+        <select name="num_speakers" id="rr-speakers">
+          <option value="">Detect automatically</option>
+          <option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option>
+        </select>
+      </label>
+      <label class="field">Accuracy <select name="model_size" id="rr-model" data-fill="models"></select></label>
+      <label class="field">Language <select name="language" id="rr-lang" data-fill="langs"></select></label>
+      <label class="field wide">Words to expect <input type="text" name="vocab" id="rr-vocab" maxlength="300" placeholder="Laura, Andrew, user interface"></label>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Start new run</button>
+      <button class="btn" type="button" id="rr-cancel">Cancel</button>
+      <span class="form-msg" id="rr-msg" role="status"></span>
+    </div>
+    <p class="hint" style="margin:10px 0 0">The original transcript stays as it is. The new run appears as a separate entry in your history.</p>
+  </form>
 
   <div class="player">
     <button class="play" id="play" aria-label="Play"></button>
@@ -321,16 +395,27 @@ h1 { font-family: var(--read); font-weight: 500; font-size: clamp(34px, 5vw, 52p
     <div class="tip" id="tip" hidden></div>
   </div>
 
+  <section class="insights" aria-label="Meeting insights">
+    <h3>Meeting insights</h3>
+    <div class="cards" id="cards"></div>
+    <div class="ins-grid">
+      <div><h4>Who speaks after whom</h4><div id="handoff" style="overflow-x:auto"></div></div>
+      <div><h4>Most used words (click to search)</h4><div class="chips" id="keywords"></div></div>
+    </div>
+    <div class="der" id="der" hidden></div>
+  </section>
+
   <div class="cols">
     <aside class="speakers">
       <h3>Speakers</h3>
       <ul id="speakers"></ul>
-      <p class="note">Click a name to rename it. Names carry into copies and downloads. Click a colour square to hide that speaker.</p>
+      <p class="note">Click a name to rename it. Names carry into copies and downloads. Click a colour square to hide that speaker. Hover a line and press Edit to fix a mistake.</p>
     </aside>
     <div>
       <div class="tools">
         <input type="search" id="q" placeholder="Search the transcript" aria-label="Search the transcript">
         <span class="count" id="count" role="status"></span>
+        <span class="count" id="save-state" role="status"></span>
       </div>
       <ol class="lines" id="lines"></ol>
       <p class="no-match" id="no-match" hidden>No lines match your search.</p>
@@ -346,8 +431,28 @@ h1 { font-family: var(--read); font-weight: 500; font-size: clamp(34px, 5vw, 52p
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-const state = { jobId: null, job: null, result: null, names: {}, hidden: new Set(), poll: null,
+const state = { jobId: null, job: null, result: null, names: {}, edits: { names: {}, lines: {} }, hidden: new Set(), poll: null,
                 current: -1, query: "", raf: 0, hoverX: null };
+const MODEL_LABELS = { tiny: "Fastest (tiny model)", base: "Faster (base model)", small: "Balanced (small model)",
+  medium: "Most accurate (medium model)", "large-v3": "Best (large-v3, needs a lot of memory)" };
+const LANGS = [["", "Detect automatically"], ["en", "English"], ["hi", "Hindi"], ["te", "Telugu"], ["ta", "Tamil"], ["kn", "Kannada"],
+  ["ml", "Malayalam"], ["mr", "Marathi"], ["bn", "Bengali"], ["ur", "Urdu"], ["es", "Spanish"], ["fr", "French"], ["de", "German"]];
+function fillSelects(models) {
+  $$("select[data-fill]").forEach(sel => {
+    const keep = sel.value;
+    sel.textContent = "";
+    const items = sel.dataset.fill === "models" ? models.map(m => [m, MODEL_LABELS[m] || m]) : LANGS;
+    for (const [v, label] of items) { const o = document.createElement("option"); o.value = v; o.textContent = label; sel.append(o); }
+    if (sel.dataset.fill === "models") sel.value = [keep, "small", models[0]].find(v => v && models.includes(v));
+    else sel.value = keep || "";
+  });
+}
+fillSelects(["base", "small", "medium"]);
+api("/api/config").then(cfg => {
+  fillSelects(cfg.models);
+  $("#drop-sub").textContent = `WAV, MP3, FLAC, OGG or M4A, up to ${cfg.max_upload_mb} MB.` +
+    (cfg.ttl_hours ? ` Transcripts are deleted after ${cfg.ttl_hours} hours.` : "");
+}).catch(() => {});
 
 /* ---------------- helpers ---------------- */
 function fmt(t) {
@@ -419,7 +524,7 @@ form.addEventListener("submit", e => {
     if (xhr.status === 201) { setMsg(""); openJob(body.id); }
     else { setMsg(body.error || "The upload failed. Try again.", true); startBtn.disabled = false; }
   };
-  xhr.onerror = () => { setMsg("Could not reach the app. Is app.py still running?", true); startBtn.disabled = false; };
+  xhr.onerror = () => { setMsg("Could not reach the server. Check your connection and try again.", true); startBtn.disabled = false; };
   xhr.send(new FormData(form));
 });
 
@@ -523,13 +628,16 @@ const audio = $("#audio");
 async function showResult(job) {
   try { state.result = await api(`/api/jobs/${job.id}/result`); }
   catch (err) { show("progress"); renderProgress({ ...job, status: "error", error: err.message }); return; }
-  try { state.names = JSON.parse(localStorage.getItem("wsw:names:" + job.id) || "{}"); } catch (_) { state.names = {}; }
+  try { state.edits = await api(`/api/jobs/${job.id}/edits`); } catch (_) { state.edits = { names: {}, lines: {} }; }
+  state.edits.names = state.edits.names || {}; state.edits.lines = state.edits.lines || {};
+  state.names = state.edits.names;
+  $("#rerun").hidden = true; $("#save-state").textContent = "";
   state.hidden = new Set(); state.current = -1; state.query = ""; $("#q").value = "";
 
   audio.src = `/api/jobs/${job.id}/audio`;
   audio.playbackRate = 1; $("#rate").value = "1";
   $("#r-title").textContent = baseName(job.filename);
-  renderSpeakers(); renderLines(); updateMeta();
+  renderSpeakers(); renderLines(); updateMeta(); renderInsights();
   setPlayIcon(false); updateTime();
   show("result");
   requestAnimationFrame(() => { drawRibbonBase(); drawRibbon(); });
@@ -564,7 +672,7 @@ function renderSpeakers() {
     input.addEventListener("change", () => {
       state.names[s.id] = input.value.trim();
       if (!input.value.trim()) input.value = defaultName(s.id);
-      try { localStorage.setItem("wsw:names:" + state.jobId, JSON.stringify(state.names)); } catch (_) { /* private mode */ }
+      saveEdits(); renderInsights();
       $$(`.who[data-sp="${s.id}"]`).forEach(el => { el.textContent = nameOf(s.id); });
       sw.setAttribute("aria-label", `Show or hide lines from ${nameOf(s.id)}`);
       drawRibbonBase(); drawRibbon();
@@ -573,7 +681,8 @@ function renderSpeakers() {
     const bar = document.createElement("div"); bar.className = "sp-bar";
     const fill = document.createElement("i"); fill.style.width = Math.max(1, s.share * 100) + "%"; bar.append(fill);
     const stat = document.createElement("div"); stat.className = "sp-stat";
-    stat.textContent = `${fmt(s.talk_time)} talking, ${Math.round(s.share * 100)}%, ${s.words} words`;
+    const wpm = s.talk_time > 0 ? Math.round(s.words / (s.talk_time / 60)) : 0;
+    stat.textContent = `${fmt(s.talk_time)} talking, ${Math.round(s.share * 100)}%, ${s.words} words, ${wpm} wpm`;
     li.append(top, bar, stat);
     ul.append(li);
   });
@@ -591,9 +700,15 @@ function renderLines() {
     tb.setAttribute("aria-label", `Play from ${fmt(t.start)}`);
     tb.addEventListener("click", () => seek(t.start, true));
     const body = document.createElement("div");
+    const head = document.createElement("div"); head.className = "line-head";
     const who = document.createElement("span"); who.className = "who"; who.dataset.sp = t.speaker; who.textContent = nameOf(t.speaker);
+    const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = "edited"; badge.hidden = !(i in state.edits.lines || String(i) in state.edits.lines);
+    const ed = document.createElement("button"); ed.className = "link edit-link"; ed.type = "button"; ed.textContent = "Edit";
+    ed.setAttribute("aria-label", `Edit the line at ${fmt(t.start)}`);
+    ed.addEventListener("click", () => startEdit(li, i));
+    head.append(who, badge, ed);
     const p = document.createElement("p"); p.className = "said";
-    body.append(who, p); li.append(tb, body); frag.append(li);
+    body.append(head, p); li.append(tb, body); frag.append(li);
   });
   ol.append(frag);
   applyFilter();
@@ -617,9 +732,10 @@ function applyFilter() {
   let shown = 0;
   $$("#lines .line").forEach(li => {
     const t = turns[Number(li.dataset.i)];
-    const ok = !state.hidden.has(t.speaker) && (!q || t.text.toLowerCase().includes(q.toLowerCase()));
+    const txt = textOf(Number(li.dataset.i));
+    const ok = !state.hidden.has(t.speaker) && (!q || txt.toLowerCase().includes(q.toLowerCase()));
     li.classList.toggle("gone", !ok);
-    if (ok) { shown++; fillText($(".said", li), t.text, q); }
+    if (ok) { shown++; fillText($(".said", li), txt, q); }
   });
   $("#count").textContent = q || state.hidden.size ? `${shown} of ${turns.length} lines` : "";
   $("#no-match").hidden = shown > 0;
@@ -632,18 +748,19 @@ $("#q").addEventListener("input", e => {
 
 /* ---------------- exports (use the current speaker names) ---------------- */
 function asText() {
-  return state.result.turns.map(t => `[${fmt(t.start)}] ${nameOf(t.speaker)}: ${t.text}`).join("\n") + "\n";
+  return state.result.turns.map((t, i) => `[${fmt(t.start)}] ${nameOf(t.speaker)}: ${textOf(i)}`).join("\n") + "\n";
 }
 function asSrt() {
   return state.result.turns.map((t, i) =>
-    `${i + 1}\n${srtTime(t.start)} --> ${srtTime(t.end)}\n${nameOf(t.speaker)}: ${t.text}\n`).join("\n");
+    `${i + 1}\n${srtTime(t.start)} --> ${srtTime(t.end)}\n${nameOf(t.speaker)}: ${textOf(i)}\n`).join("\n");
 }
 function asJson() {
   const r = state.result;
   return JSON.stringify({
     file: state.job.filename, duration: r.duration, language: r.language,
     speakers: r.speakers.map(s => ({ id: s.id, name: nameOf(s.id), talk_time: s.talk_time, share: s.share })),
-    turns: r.turns.map(t => ({ start: t.start, end: t.end, speaker_id: t.speaker, speaker: nameOf(t.speaker), text: t.text }))
+    der: r.der || undefined,
+    turns: r.turns.map((t, i) => ({ start: t.start, end: t.end, speaker_id: t.speaker, speaker: nameOf(t.speaker), text: textOf(i) }))
   }, null, 2);
 }
 function download(name, text, type) {
@@ -661,6 +778,156 @@ $("#ex-copy").addEventListener("click", async e => {
   catch (_) { b.textContent = "Copy failed"; }
   setTimeout(() => { b.textContent = "Copy text"; }, 1600);
 });
+
+/* ---------------- editing (saved on the server) ---------------- */
+const textOf = i => (state.edits.lines[i] ?? state.edits.lines[String(i)] ?? state.result.turns[i].text);
+let saveTimer = null;
+function setSaveState(text, err) { const el = $("#save-state"); el.textContent = text; el.style.color = err ? "var(--danger)" : ""; }
+function saveEdits() {
+  clearTimeout(saveTimer); setSaveState("Saving…");
+  const id = state.jobId;
+  saveTimer = setTimeout(async () => {
+    try {
+      await api(`/api/jobs/${id}/edits`, { method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ names: state.edits.names, lines: state.edits.lines }) });
+      setSaveState("All changes saved");
+    } catch (_) { setSaveState("Could not save your edits", true); }
+  }, 400);
+}
+function startEdit(li, i) {
+  if ($("textarea", li)) return;
+  const p = $(".said", li), original = state.result.turns[i].text;
+  const ta = document.createElement("textarea"); ta.className = "edit-box"; ta.value = textOf(i);
+  ta.rows = Math.max(2, Math.ceil(ta.value.length / 70)); ta.setAttribute("aria-label", "Corrected text for this line");
+  const bar = document.createElement("div"); bar.className = "edit-bar";
+  const mk = (label, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = label; return b; };
+  const save = mk("Save", "btn btn-primary"), cancel = mk("Cancel", "btn"), reset = mk("Restore original", "link");
+  reset.hidden = textOf(i) === original;
+  bar.append(save, cancel, reset);
+  p.hidden = true; p.after(ta, bar); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  const close = () => { ta.remove(); bar.remove(); p.hidden = false; };
+  const commit = value => {
+    const v = value.trim();
+    if (!v || v === original) delete state.edits.lines[i]; else state.edits.lines[i] = v;
+    $(".badge", li).hidden = !(i in state.edits.lines);
+    fillText(p, textOf(i), state.query.trim()); close(); saveEdits(); renderInsights();
+  };
+  save.addEventListener("click", () => commit(ta.value));
+  cancel.addEventListener("click", close);
+  reset.addEventListener("click", () => commit(original));
+  ta.addEventListener("keydown", e => {
+    if (e.key === "Escape") { e.preventDefault(); close(); }
+    else if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); commit(ta.value); }
+  });
+}
+
+/* ---------------- re-run ---------------- */
+$("#ex-rerun").addEventListener("click", () => {
+  const box = $("#rerun"); box.hidden = !box.hidden;
+  if (box.hidden) return;
+  const o = (state.job && state.job.options) || {};
+  $("#rr-speakers").value = o.num_speakers ? String(o.num_speakers) : "";
+  if (o.model_size && [...$("#rr-model").options].some(x => x.value === o.model_size)) $("#rr-model").value = o.model_size;
+  $("#rr-lang").value = o.language || ""; $("#rr-vocab").value = o.vocab || ""; $("#rr-msg").textContent = "";
+});
+$("#rr-cancel").addEventListener("click", () => { $("#rerun").hidden = true; });
+$("#rerun").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("#rr-msg"), btn = $("button[type=submit]", e.target);
+  btn.disabled = true; msg.textContent = "Starting…"; msg.classList.remove("err");
+  try {
+    const body = await api(`/api/jobs/${state.jobId}/rerun`, { method: "POST", body: new FormData(e.target) });
+    openJob(body.id);
+  } catch (err) { msg.textContent = err.message; msg.classList.add("err"); }
+  btn.disabled = false;
+});
+
+/* ---------------- insights ---------------- */
+const STOP = new Set(("the a an and or but if so to of in on at for with from by as is are was were be been being it its this that these those " +
+  "i you he she we they me him her us them my your his our their what which who whom there here then than just like yeah okay right " +
+  "not no yes do does did done have has had will would can could should may might also very really one thing things kind sort got get gonna " +
+  "about into out up down over some any all more most much many too well now going know think mean actually because still even only").split(" "));
+function renderInsights() {
+  const r = state.result, turns = r.turns, sp = r.speakers;
+  // ---- numbers
+  let changes = 0, gapSum = 0; const flow = {};
+  for (let i = 1; i < turns.length; i++) {
+    const a = turns[i - 1], b = turns[i];
+    if (a.speaker === b.speaker) continue;
+    changes++; gapSum += Math.max(0, b.start - a.end);
+    (flow[a.speaker] = flow[a.speaker] || {})[b.speaker] = ((flow[a.speaker] || {})[b.speaker] || 0) + 1;
+  }
+  let longest = null;
+  for (const t of turns) { const d = t.end - t.start; if (!longest || d > longest.d) longest = { d, sp: t.speaker, at: t.start }; }
+  const totalWords = sp.reduce((a, s) => a + s.words, 0), talk = sp.reduce((a, s) => a + s.talk_time, 0);
+  const top = [...sp].sort((a, b) => b.share - a.share)[0];
+  const cards = [
+    [fmt(r.duration), "recording length"],
+    [String(sp.length), sp.length === 1 ? "speaker" : "speakers"],
+    [top ? `${Math.round(top.share * 100)}%` : "-", top ? `talk share of ${nameOf(top.id)}` : "top talker"],
+    [String(changes), "speaker changes"],
+    [changes ? `${(gapSum / changes).toFixed(1)} s` : "-", "average gap before a reply"],
+    [longest ? fmt(longest.d) : "-", longest ? `longest turn, ${nameOf(longest.sp)}` : "longest turn"],
+    [talk > 0 ? String(Math.round(totalWords / (talk / 60))) : "-", "words per minute"],
+    [r.overlap_sec > 0.5 ? `${Math.round(r.overlap_sec)} s` : "0 s", "overlapping speech"],
+  ];
+  const cardsEl = $("#cards"); cardsEl.textContent = "";
+  for (const [big, small] of cards) {
+    const d = document.createElement("div"); d.className = "card";
+    const b = document.createElement("b"); b.textContent = big; const s = document.createElement("span"); s.textContent = small;
+    d.append(b, s); cardsEl.append(d);
+  }
+  // ---- hand-off matrix (rows = who spoke, columns = who spoke next)
+  const hand = $("#handoff"); hand.textContent = "";
+  if (sp.length > 1 && changes) {
+    let max = 1; for (const a in flow) for (const b in flow[a]) max = Math.max(max, flow[a][b]);
+    const tbl = document.createElement("table"); tbl.className = "matrix";
+    const cap = document.createElement("caption"); cap.className = "hint"; cap.style.textAlign = "left";
+    cap.textContent = "Row = who spoke. Column = who spoke next."; tbl.append(cap);
+    const thead = document.createElement("thead"), hr = document.createElement("tr"); hr.append(document.createElement("td"));
+    for (const c of sp) { const th = document.createElement("th"); th.scope = "col"; th.textContent = nameOf(c.id); th.title = nameOf(c.id); hr.append(th); }
+    thead.append(hr); tbl.append(thead);
+    const tb = document.createElement("tbody");
+    for (const a of sp) {
+      const tr = document.createElement("tr"), th = document.createElement("th"); th.scope = "row"; th.textContent = nameOf(a.id); th.title = nameOf(a.id); tr.append(th);
+      for (const b of sp) {
+        const td = document.createElement("td"), v = (flow[a.id] || {})[b.id] || 0;
+        if (a.id === b.id) { td.className = "self"; td.textContent = "-"; }
+        else { td.style.setProperty("--a", v / max); td.textContent = v || ""; td.title = `${nameOf(a.id)} then ${nameOf(b.id)}: ${v}`; }
+        tr.append(td);
+      }
+      tb.append(tr);
+    }
+    tbl.append(tb); hand.append(tbl);
+  } else hand.textContent = "Not enough speaker changes to show.";
+  // ---- keywords
+  const freq = {};
+  turns.forEach((t, i) => {
+    for (const w of textOf(i).toLowerCase().match(/[a-z\u00C0-\u024F\u0900-\u0DFF']{4,}/g) || []) {
+      const k = w.replace(/^'+|'+$/g, ""); if (k.length >= 4 && !STOP.has(k)) freq[k] = (freq[k] || 0) + 1;
+    }
+  });
+  const kw = $("#keywords"); kw.textContent = "";
+  const words = Object.entries(freq).filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, 14);
+  if (!words.length) kw.textContent = "Not enough text to pick out repeated words.";
+  for (const [w, c] of words) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = w;
+    const n = document.createElement("i"); n.textContent = c; b.append(n);
+    b.addEventListener("click", () => { $("#q").value = w; state.query = w; applyFilter(); $("#lines").scrollIntoView({ behavior: "smooth", block: "start" }); });
+    kw.append(b);
+  }
+  // ---- accuracy (only when a reference file was supplied)
+  const der = $("#der"); der.textContent = ""; der.hidden = !(r.der || r.der_error);
+  if (r.der) {
+    const big = document.createElement("div"); big.className = "big"; big.textContent = `${r.der["DER_%"]}% DER`;
+    const parts = document.createElement("div"); parts.className = "parts";
+    parts.textContent = `Diarization error rate against your reference. Missed speech ${r.der["missed_%"]}%, false alarm ${r.der["false_alarm_%"]}%, ` +
+      `speaker confusion ${r.der["confusion_%"]}%. Lower is better. Scored on ${r.der.ref_speech_sec} s of reference speech.`;
+    der.append(big, parts);
+  } else if (r.der_error) {
+    const e = document.createElement("div"); e.className = "err"; e.textContent = `Accuracy score unavailable: ${r.der_error}`; der.append(e);
+  }
+}
 
 /* ---------------- player ---------------- */
 const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
