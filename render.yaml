@@ -1,0 +1,19 @@
+# Render Blueprint: "New +" -> "Blueprint" -> pick this repo.
+# Whisper "small" needs about 2 GB RAM while running, so use at least the Standard plan.
+services:
+  - type: web
+    name: who-said-what
+    runtime: docker
+    plan: standard
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: ALLOWED_MODELS
+        value: tiny,base,small
+      - key: MAX_UPLOAD_MB
+        value: "100"
+      - key: JOB_TTL_HOURS
+        value: "24"
+      - key: APP_PASSWORD
+        sync: false          # you type this in the Render dashboard, it is not stored in git
